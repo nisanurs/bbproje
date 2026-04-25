@@ -5,12 +5,15 @@ import joblib
 import json
 import matplotlib.pyplot as plt
 import seaborn as sns
+import os
 from sklearn.model_selection import train_test_split
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import classification_report, confusion_matrix, accuracy_score
+from sklearn.metrics import classification_report, confusion_matrix
 
-# --- 1. ÖN İŞLEME FONKSİYONU ---
+# Klasörleri otomatik oluştur (Yoksa hata vermesin)
+os.makedirs('models', exist_ok=True)
+
 def temizle(metin):
     metin = str(metin).lower()
     metin = re.sub(f"[{re.escape(string.punctuation)}]", "", metin)
@@ -18,27 +21,24 @@ def temizle(metin):
 
 print("Veriler hazırlanıyor...")
 
-# --- 2. VERİ SETLERİNİ YÜKLEME VE BİRLEŞTİRME ---
-# Kaggle Seti
-df1_true = pd.read_csv('True.csv')
-df1_fake = pd.read_csv('Fake.csv')
+# Verileri oku (data/ klasöründen)
+df1_true = pd.read_csv('data/True.csv')
+df1_fake = pd.read_csv('data/Fake.csv')
 df1_true['label'] = 1
 df1_fake['label'] = 0
 data1 = pd.concat([df1_true, df1_fake])[['text', 'label']]
 
-# LIAR Seti
 cols = ['id', 'label_text', 'statement', 'subject', 'speaker', 'job', 'state', 'party', 'barely_true', 'false', 'half_true', 'mostly_true', 'pants_on_fire', 'context']
-liar_df = pd.read_csv('train.tsv', sep='\t', names=cols, header=None)
+liar_df = pd.read_csv('data/train.tsv', sep='\t', names=cols, header=None)
 liar_map = {'true': 1, 'mostly-true': 1, 'false': 0, 'pants-fire': 0, 'barely-true': 0, 'half-true': 0}
 liar_df['label'] = liar_df['label_text'].map(liar_map)
 liar_df = liar_df.rename(columns={'statement': 'text'})
 data2 = liar_df[['text', 'label']].dropna()
 
-# Hepsini birleştir
 df = pd.concat([data1, data2], ignore_index=True)
 df['text'] = df['text'].apply(temizle)
 
-# --- 3. VEKTÖRİZASYON VE EĞİTİM ---
+# Eğitim
 tfidf = TfidfVectorizer(max_features=10000, ngram_range=(1,2), stop_words='english')
 X = tfidf.fit_transform(df['text'])
 y = df['label']
@@ -49,28 +49,18 @@ print("Model eğitiliyor...")
 model = LogisticRegression(class_weight='balanced', max_iter=1000)
 model.fit(X_train, y_train)
 
-# --- 4. PERFORMANS ÖLÇÜMÜ VE KAYIT (YENİ KISIM) ---
+# Kayıtlar (Hepsi models/ içine)
 y_pred = model.predict(X_test)
-
-# Metin raporu kaydet
 rapor = classification_report(y_test, y_pred)
-with open('performans_raporu.txt', 'w') as f:
+with open('models/performans_raporu.txt', 'w') as f:
     f.write(rapor)
 
-# JSON olarak metrikleri kaydet (İleride lazım olur)
-report_dict = classification_report(y_test, y_pred, output_dict=True)
-with open('model_metrikleri.json', 'w') as f:
-    json.dump(report_dict, f, indent=4)
-
-# Görsel Grafik (Confusion Matrix) Oluştur ve Kaydet
 plt.figure(figsize=(8,6))
 cm = confusion_matrix(y_test, y_pred)
 sns.heatmap(cm, annot=True, fmt='d', cmap='Blues', xticklabels=['Fake', 'Real'], yticklabels=['Fake', 'Real'])
-plt.title('Haber Doğruluk Durumu - Karışıklık Matrisi')
-plt.savefig('confusion_matrix.png') # Bu dosyayı raporuna eklersin
+plt.savefig('models/confusion_matrix.png') 
 
-# --- 5. MODELİ DIŞA AKTAR ---
-joblib.dump(model, 'haber_modeli.pkl')
-joblib.dump(tfidf, 'tfidf_vektor.pkl')
+joblib.dump(model, 'models/haber_modeli.pkl')
+joblib.dump(tfidf, 'models/tfidf_vektor.pkl')
 
-print("✅ Her şey hazır! Modeller ve raporlar kaydedildi.")
+print("✅ Her şey hazır!")

@@ -1,8 +1,8 @@
 # Yapay Zeka Destekli Sahte Haber Tespit Sistemi
 
 **Hazırlayan** : Nisanur Sütçü 
+
 **Ders** : Bulut Bilişim ve Yapay Zeka Teknolojileri 
- 2026 
 
 ---
 

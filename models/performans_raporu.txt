@@ -1,8 +1,16 @@
+=== SAHTE HABER TESPİT MODELİ — PERFORMANS RAPORU ===
+
               precision    recall  f1-score   support
 
-           0       0.91      0.95      0.93      5985
-           1       0.93      0.88      0.91      5043
+   Sahte (0)       0.91      0.95      0.93      6017
+  Gerçek (1)       0.94      0.89      0.91      5011
 
     accuracy                           0.92     11028
-   macro avg       0.92      0.91      0.92     11028
+   macro avg       0.93      0.92      0.92     11028
 weighted avg       0.92      0.92      0.92     11028
+
+--- Özet ---
+Accuracy    : %92.3
+Precision   : %94.15
+Recall      : %88.57
+F1          : %91.27

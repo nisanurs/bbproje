@@ -352,7 +352,7 @@ with st.sidebar:
     cm_yol = os.path.join("models", "confusion_matrix.png")
     if os.path.exists(cm_yol):
         st.markdown("**Karisiklik Matrisi**")
-        st.image(cm_yol, use_column_width=True)
+        st.image(cm_yol, use_container_width=True)
 
     st.markdown("---")
     st.markdown("**On Isleme Adimlari**")
